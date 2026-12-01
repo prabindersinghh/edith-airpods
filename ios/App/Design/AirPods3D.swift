@@ -127,6 +127,12 @@ final class AirPodsScene {
               let loaded = try? SCNScene(url: url) else { return nil }
         let node = SCNNode()
         loaded.rootNode.childNodes.forEach { node.addChildNode($0) }
+        // The Blender file keeps both buds in the same spot; set them side by side, 34 mm apart.
+        node.enumerateHierarchy { child, _ in
+            guard let name = child.name else { return }
+            if name.hasPrefix("AirPod_L_") { child.position.x -= 0.012 }
+            if name.hasPrefix("AirPod_R_") { child.position.x += 0.012 }
+        }
         // Fit the model into the same space as the built one: about 3 units wide.
         let (lo, hi) = node.boundingBox
         let size = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z)
