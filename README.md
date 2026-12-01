@@ -387,7 +387,7 @@ Berkeley Function Calling Leaderboard, Kokoro TTS, Whisper and Apple's MLX.
 
 ## License
 
-Released under the [Apache 2.0 License](LICENSE). The AirPods renders in `docs/images` are
+Released under the [Apache 2.0 License](LICENSE). The 3D AirPods renders in `docs/images` (other than the banner) are
 original artwork created for this project.
 
 EDITH is an independent project and is not affiliated with, sponsored or endorsed by Apple Inc.
