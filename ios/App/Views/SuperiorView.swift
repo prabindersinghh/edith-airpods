@@ -57,47 +57,85 @@ struct SuperiorView: View {
     }
 
     private var hero: some View {
-        VStack(spacing: 14) {
-            Button {
-                suit.toggle()
-            } label: {
-                ListeningReactor(listener: suit.listener, on: suit.superior, asleep: suit.asleep)
-                    .frame(width: 230, height: 230)
-                    .contentShape(Circle())
+        VStack(spacing: 18) {
+            ZStack {
+                HeroAura(listener: suit.listener, on: suit.superior && !suit.asleep)
+                    .frame(width: 340, height: 340)
+                AirPodsView(model: AirPodsStage.shared.scene)
+                    .frame(height: 290)
+                    .scaleEffect(suit.superior ? 1 : 0.92)
+                    .opacity(suit.superior ? 1 : 0.75)
             }
-            .buttonStyle(ReactorPressStyle())
-            .sensoryFeedback(.impact(weight: .medium), trigger: suit.superior)
-            .accessibilityLabel(suit.superior ? "Turn Superior Mode off" : "Turn Superior Mode on")
-            .padding(.top, 12)
+            .frame(maxWidth: .infinity)
+            .frame(height: 300)
+            .onAppear { AirPodsStage.shared.scene.setActive(suit.superior && !suit.asleep) }
+            .onChange(of: suit.superior) { AirPodsStage.shared.scene.setActive(suit.superior && !suit.asleep) }
+            .onChange(of: suit.asleep) { AirPodsStage.shared.scene.setActive(suit.superior && !suit.asleep) }
+            .accessibilityHidden(true)
 
-            VStack(spacing: 4) {
-                HStack(spacing: 8) {
-                    Circle()
-                        .fill(suit.superior ? (suit.asleep ? Color.orange : Theme.green) : Color.gray)
-                        .frame(width: 8, height: 8)
-                    Text(statusTitle).font(.title3.weight(.semibold))
-                    if suit.thinking { ProgressView().controlSize(.mini) }
+            VStack(spacing: 6) {
+                HStack(spacing: 10) {
+                    if suit.superior && !suit.asleep {
+                        HeroBars(listener: suit.listener)
+                            .transition(.scale.combined(with: .opacity))
+                    }
+                    Text(statusTitle)
+                        .font(.title2.weight(.semibold))
+                        .contentTransition(.opacity)
+                    if suit.thinking {
+                        Image(systemName: "sparkles")
+                            .foregroundStyle(LinearGradient(colors: Theme.spectrum, startPoint: .leading, endPoint: .trailing))
+                            .symbolEffect(.pulse, options: .repeating)
+                            .transition(.scale.combined(with: .opacity))
+                    }
                 }
                 Text(statusHint)
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+                    .contentTransition(.opacity)
             }
-            .animation(.easeInOut(duration: 0.2), value: statusTitle)
+            .animation(Theme.spring, value: statusTitle)
+            .animation(Theme.spring, value: suit.thinking)
+
+            powerButton
 
             if !suit.problem.isEmpty {
                 Label(suit.problem, systemImage: "exclamationmark.triangle.fill")
                     .font(.footnote)
                     .foregroundStyle(Theme.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(12)
-                    .background(Theme.red.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .transition(.opacity)
+                    .padding(14)
+                    .background(Theme.red.opacity(0.12), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .frame(maxWidth: .infinity)
-        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: suit.superior)
-        .animation(.easeInOut, value: suit.problem)
+        .animation(Theme.spring, value: suit.superior)
+        .animation(Theme.spring, value: suit.problem)
+    }
+
+    /// Start is a white pill, like Apple's primary buttons on black. Once on, it becomes glass.
+    @ViewBuilder
+    private var powerButton: some View {
+        let on = suit.superior
+        Button {
+            suit.toggle()
+        } label: {
+            Label(on ? "Turn Off" : "Start \(settings.name)", systemImage: "power")
+                .font(.headline)
+                .foregroundStyle(on ? Color.white : Color.black)
+                .padding(.horizontal, 28)
+                .padding(.vertical, 14)
+                .background {
+                    if !on { Capsule().fill(Color.white) }
+                }
+                .contentTransition(.opacity)
+        }
+        .buttonStyle(ReactorPressStyle())
+        .modifier(GlassIf(active: on))
+        .sensoryFeedback(.impact(weight: .medium), trigger: suit.superior)
+        .accessibilityLabel(on ? "Turn Superior Mode off" : "Turn Superior Mode on")
     }
 
     // MARK: Voice tip
@@ -105,7 +143,7 @@ struct SuperiorView: View {
     private static let naturalVoice = AudioHub.hasNaturalVoice
 
     private var voiceTip: some View {
-        Card(title: "Make her sound human", systemImage: "waveform.badge.plus") {
+        Card(title: "Make her sound human", systemImage: "waveform.badge.plus", tint: Theme.pink) {
             Text("Your iPhone only has the basic robotic voice. Download a natural one, free, once:")
                 .font(.subheadline)
             Text("Settings > Accessibility > Read & Speak > Voices > English > pick one marked Premium (for example Zoe or Ava), then reopen EDITH.")
@@ -115,7 +153,7 @@ struct SuperiorView: View {
     }
 
     private var talkPanel: some View {
-        Card(title: "Talking with \(settings.name)", systemImage: "bubble.left.and.bubble.right") {
+        Card(title: "Talking with \(settings.name)", systemImage: "bubble.left.and.bubble.right.fill", tint: Theme.blue) {
             ForEach(suit.conversation.suffix(6)) { line in
                 Text(line.text)
                     .font(.callout)
@@ -128,13 +166,14 @@ struct SuperiorView: View {
     // MARK: Quick actions (Control Center style)
 
     private var quickActions: some View {
-        Card(title: "Quick actions", systemImage: "square.grid.2x2.fill") {
+        Card(title: "Quick Actions", systemImage: "square.grid.2x2.fill", tint: Theme.blue) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
-                actionButton("Talk", "mic.fill") { suit.startCapture(.askEdith) }
-                actionButton("Whisper", "sparkles") { suit.whisper(manual: true) }
-                actionButton("Look", "camera.viewfinder") { suit.lookRequested = true }
-                actionButton("Bookmark", "bookmark.fill") { suit.bookmark() }
-                actionButton(suit.asleep ? "Wake" : "Sleep", suit.asleep ? "sun.max.fill" : "moon.fill") {
+                actionButton("Talk", "mic.fill", Theme.blue) { suit.startCapture(.askEdith) }
+                actionButton("Whisper", "sparkles", Theme.purple) { suit.whisper(manual: true) }
+                actionButton("Look", "camera.viewfinder", Theme.teal) { suit.lookRequested = true }
+                actionButton("Bookmark", "bookmark.fill", Theme.orange) { suit.bookmark() }
+                actionButton(suit.asleep ? "Wake" : "Sleep", suit.asleep ? "sun.max.fill" : "moon.fill",
+                             suit.asleep ? Theme.yellow : Theme.indigo) {
                     if suit.asleep { suit.wake(greeting: true) } else { suit.goToSleep() }
                 }
                 Button(action: { suit.stopEverything() }) { Label("Stop", systemImage: "stop.fill") }
@@ -150,24 +189,25 @@ struct SuperiorView: View {
             link("Whisper Copilot", "ear.badge.waveform", Theme.indigo, settings.copilotMode.label) {
                 detail("Whisper Copilot") { copilot }
             }
-            Divider().padding(.leading, 58)
+            Divider().overlay(Theme.hairline).padding(.leading, 58)
             link("Voice Lines", "phone.connection.fill", Theme.green, suit.call?.label ?? "") {
                 detail("Voice Lines") { lines }
             }
-            Divider().padding(.leading, 58)
+            Divider().overlay(Theme.hairline).padding(.leading, 58)
             link("Speech Coach", "metronome.fill", Theme.orange, settings.coachOn ? "On" : "Off") {
                 detail("Speech Coach") { coach }
             }
-            Divider().padding(.leading, 58)
+            Divider().overlay(Theme.hairline).padding(.leading, 58)
             link("Head Gestures", "airpods.pro", Theme.purple, "") {
                 detail("Head Gestures") { GesturesCard(head: suit.head) }
             }
-            Divider().padding(.leading, 58)
+            Divider().overlay(Theme.hairline).padding(.leading, 58)
             link("Activity", "list.bullet.rectangle.fill", Color(uiColor: .systemGray), "") {
                 detail("Activity") { logPanel }
             }
         }
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .surface()
+        .scrollReveal()
     }
 
     private func link<D: View>(_ title: String, _ icon: String, _ color: Color, _ value: String,
@@ -198,7 +238,7 @@ struct SuperiorView: View {
     // MARK: Copilot
 
     private var copilot: some View {
-        Card(title: "Whisper copilot", systemImage: "ear.badge.waveform") {
+        Card(title: "Whisper Copilot", systemImage: "ear.badge.waveform", tint: Theme.indigo) {
             if !suit.lastWhisper.isEmpty {
                 Text(suit.lastWhisper).font(.body.weight(.medium))
             }
@@ -225,7 +265,7 @@ struct SuperiorView: View {
     // MARK: Voice lines
 
     private var lines: some View {
-        Card(title: "Voice lines", systemImage: "phone.connection") {
+        Card(title: "Voice Lines", systemImage: "phone.connection.fill", tint: Theme.green) {
             Text("Say \"connect me to Claude\" or \"connect me to ChatGPT\". Say \"disconnect\" or shake your head to end.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -238,7 +278,7 @@ struct SuperiorView: View {
     }
 
     private var callPanel: some View {
-        Card(title: "On call with \(suit.call?.label ?? "")", systemImage: "phone.fill") {
+        Card(title: "On call with \(suit.call?.label ?? "")", systemImage: "phone.fill", tint: Theme.green) {
             ForEach(suit.callLines.suffix(6)) { line in
                 Text(line.text)
                     .font(.callout)
@@ -258,7 +298,7 @@ struct SuperiorView: View {
     // MARK: Coach
 
     private var coach: some View {
-        Card(title: "Speech coach", systemImage: "metronome") {
+        Card(title: "Speech Coach", systemImage: "metronome.fill", tint: Theme.orange) {
             Toggle("Coach me while I talk", isOn: $settings.coachOn)
             HStack {
                 stat("\(suit.wpm)", "words/min")
@@ -272,7 +312,7 @@ struct SuperiorView: View {
     }
 
     private var logPanel: some View {
-        Card(title: "Log", systemImage: "list.bullet.rectangle") {
+        Card(title: "Log", systemImage: "list.bullet.rectangle.fill", tint: Color(uiColor: .systemGray)) {
             ForEach(suit.log.suffix(8).reversed()) { line in
                 Text("\(line.t.formatted(date: .omitted, time: .standard))  \(line.text)")
                     .font(.caption2.monospaced())
@@ -283,11 +323,12 @@ struct SuperiorView: View {
 
     // MARK: Pieces
 
-    private func actionButton(_ title: String, _ icon: String, action: @escaping () -> Void) -> some View {
+    private func actionButton(_ title: String, _ icon: String, _ tint: Color = Theme.blue,
+                              action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Label(title, systemImage: icon)
         }
-        .buttonStyle(TileButtonStyle())
+        .buttonStyle(TileButtonStyle(tint: tint))
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
@@ -334,14 +375,14 @@ struct LiveCard: View {
     @EnvironmentObject var settings: AppSettings
 
     var body: some View {
-        Card(title: "Live", systemImage: "waveform") {
+        Card(title: "Live", systemImage: "waveform", tint: Theme.red) {
             HStack {
                 Text(listener.status).font(.subheadline)
                 Spacer()
                 if suit.thinking { ProgressView().controlSize(.small) }
             }
             ProgressView(value: Double(min(1, listener.level * 8)))
-                .tint(Theme.accent)
+                .tint(LinearGradient(colors: Theme.spectrum, startPoint: .leading, endPoint: .trailing))
             if suit.asleep {
                 Label("Asleep. Say \"\(settings.name), wake up\" or hold the stem and say \"\(settings.name) on\".",
                       systemImage: "moon.zzz")
@@ -370,7 +411,7 @@ struct GesturesCard: View {
     @ObservedObject var head: HeadMotion
 
     var body: some View {
-        Card(title: "Head gestures", systemImage: "airpods.pro") {
+        Card(title: "Head Gestures", systemImage: "airpods.pro", tint: Theme.purple) {
             HStack {
                 Circle().fill(head.isStreaming ? Theme.green : Color.gray).frame(width: 8, height: 8)
                 Text(head.isStreaming ? String(format: "AirPods motion %.0f Hz", head.rateHz)
@@ -395,6 +436,40 @@ struct GesturesCard: View {
             Text(gesture).font(.caption.weight(.semibold))
             Spacer()
             Text(action).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// The hero's colour cloud, redrawn only when the mic level changes.
+struct HeroAura: View {
+    @ObservedObject var listener: Listener
+    let on: Bool
+
+    var body: some View {
+        Aura(on: on, level: Double(listener.level) * 6)
+    }
+}
+
+/// Voice bars next to the status, driven by the microphone.
+struct HeroBars: View {
+    @ObservedObject var listener: Listener
+
+    var body: some View {
+        VoiceBars(level: Double(listener.level))
+            .foregroundStyle(LinearGradient(colors: Theme.spectrum, startPoint: .leading, endPoint: .trailing))
+    }
+}
+
+/// Liquid Glass on iOS 26 when active; nothing otherwise.
+struct GlassIf: ViewModifier {
+    let active: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if active {
+            content.surface(cornerRadius: 30)
+        } else {
+            content
         }
     }
 }

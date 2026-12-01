@@ -88,7 +88,7 @@ A Mac and a paid developer account are not required.
 2. Install the IPA with Sideloadly, signing in with your Apple ID.
 3. On the iPhone, go to **Settings › General › VPN & Device Management** and trust your Apple ID.
 4. Open EDITH and allow access to the microphone, speech recognition and motion.
-5. Tap the reactor to start **Superior Mode**.
+5. Tap **Start EDITH** to turn on **Superior Mode**.
 
 > [!NOTE]
 > Apps signed with a free Apple ID expire after seven days and must be reinstalled.
