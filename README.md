@@ -43,6 +43,12 @@ taking out your phone.
 <br>
 
 <div align="center">
+<img src="docs/images/screens.png" alt="EDITH on iPhone: Superior Mode, live 3D AirPods, Total Recall and Daily Briefing" width="100%">
+</div>
+
+<br>
+
+<div align="center">
 <img src="docs/images/results.png" alt="EDITH-Small: 94.2% on Google Mobile Actions, 71.5% on Berkeley Function Calling, 87.2% on EarBench-Voice" width="100%">
 <sub>Benchmark methodology is described in <a href="#models-and-benchmarks">Models and Benchmarks</a>.</sub>
 </div>
