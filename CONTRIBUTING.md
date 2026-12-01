@@ -1,8 +1,7 @@
 # Contributing to EDITH
 
-Thanks for wanting to help! EDITH gets better every time someone uses it on a real walk, in a
-real meeting, with a real accent, and tells us what went wrong. You don't need to be an iOS
-expert to contribute.
+Thank you for your interest in contributing to EDITH. Contributions of every kind are welcome,
+and iOS experience is not required for many of them.
 
 ## Ways to help
 
@@ -14,7 +13,7 @@ expert to contribute.
 - **Write code.** Fixes, tests, new router phrases, new languages, new features.
 
 If you're planning something bigger than a small fix, please open an issue first so we can agree
-on the approach before you spend your evening on it.
+on the approach before significant work begins.
 
 ## Setting up
 
@@ -76,4 +75,4 @@ By contributing, you agree that your contributions are licensed under the
 ## Code of Conduct
 
 Everyone taking part in this project is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
-Be kind, assume good intent, and help newcomers feel welcome.
+
