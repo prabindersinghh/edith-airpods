@@ -3,6 +3,9 @@ name: README screenshots
 # Builds EDITH for the iOS Simulator, opens each tab in screenshot mode and saves PNGs.
 on:
   workflow_dispatch:
+  push:
+    branches: [ui-v2]
+    paths: ['ios/**', '.github/workflows/screenshots.yml']
 
 permissions:
   contents: read
