@@ -9,7 +9,8 @@ and iOS experience is not required for many of them.
   your AirPods model, your iOS version, what you said and what EDITH did.
 - **Suggest a feature.** Use the [feature request form](../../issues/new/choose). The best
   requests describe the moment you wished EDITH could help.
-- **Improve the docs.** Typos, unclear steps and missing screenshots are all fair game.
+- **Improve the docs.** The README, the [Feature Reference](docs/FEATURES.md) and the guides in
+  `desk/` and `eval/`.
 - **Write code.** Fixes, tests, new router phrases, new languages, new features.
 
 If you're planning something bigger than a small fix, please open an issue first so we can agree
@@ -41,8 +42,9 @@ open EDITH.xcodeproj
 ```
 ios/App/      screens, features, services and the agent
 ios/Core/     routing, gestures and speech metrics, with unit tests
-desk/         the laptop companion
+desk/         the laptop companion (see desk/README.md)
 eval/         scoring scripts for the published benchmark results
+docs/         the feature reference and README images
 ```
 
 ## Pull request checklist

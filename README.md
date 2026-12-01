@@ -65,12 +65,13 @@ taking out your phone.
 6. [Models and Benchmarks](#models-and-benchmarks)
 7. [Building from Source](#building-from-source)
 8. [Project Structure](#project-structure)
-9. [Contributing](#contributing)
-10. [Privacy and Security](#privacy-and-security)
-11. [Roadmap](#roadmap)
-12. [FAQ](#faq)
-13. [Acknowledgements](#acknowledgements)
-14. [License](#license)
+9. [Documentation](#documentation)
+10. [Contributing](#contributing)
+11. [Privacy and Security](#privacy-and-security)
+12. [Roadmap](#roadmap)
+13. [FAQ](#faq)
+14. [Acknowledgements](#acknowledgements)
+15. [License](#license)
 
 <br>
 
@@ -125,19 +126,23 @@ request, continue speaking without the wake word. EDITH understands English and 
 <td width="50%" valign="top">
 
 #### Everyday
-- **Natural conversation** with no wake word between turns
-- **Actions** across web search, Calendar, Reminders, Mail drafts, Google Drive, Apple Music and Contacts
-- **Head gestures**: nod to confirm, shake to cancel
+- **Natural conversation** with no wake word between turns, in English and Hinglish
+- **Actions** across web search, Calendar, Reminders, Mail, Gmail, Google Drive, Apple Music and Contacts
+- **Head gestures**: nod to confirm, shake to cancel, tilt to whisper or bookmark
+- **Stem control**: triple-press to talk, double-press to stop
 - **Neural voice** on device (Kokoro), in English and Hindi
+- **Sleep and wake by voice**: "go to sleep", "EDITH, wake up"
 - **Siri and Shortcuts**: "Ask EDITH" from Siri, Shortcuts or the Action button
 
 </td>
 <td width="50%" valign="top">
 
 #### Work
-- **Whisper Copilot**: a single suggested line when you need a reply
+- **Whisper Copilot**: a suggested line in your ear, tuned for meetings, negotiations, interviews and more
 - **Meeting Autopilot**: a two-line recap with action items, saved with a nod
-- **Total Recall**: a searchable on-device transcript of your day
+- **Meeting nudges**: a heads-up before meetings, and when to leave
+- **Total Recall**: a searchable on-device transcript of your day, with bookmarks
+- **Daily Briefing**: news, pages and your own day, read aloud at the length you choose
 - **Speech Coach**: discreet cues on pace and filler words
 - **Laptop Link**: voice control and head-tracked cursor for your computer ([`desk/`](desk))
 
@@ -147,23 +152,28 @@ request, continue speaking without the wake word. EDITH understands English and 
 <td width="50%" valign="top">
 
 #### On the Move
-- **Listen and Learn**: PDFs, notes and web pages read aloud
+- **Listen and Learn**: PDFs, notes and web pages read aloud, with "explain that" and summaries
 - **Walk Guide**: spoken turn-by-turn directions
 - **Look**: reads text and describes scenes through the camera
-- **Translate**: live translation into your ear
+- **Translate**: phrases or continuous translation in 19 languages
+- **Place Notes**: "Where did I park?"
 
 </td>
 <td width="50%" valign="top">
 
-#### Wellbeing
+#### Wellbeing and More
 - **Posture Coach**: AirPods head tracking detects slouching
-- **Sound Alerts**: doorbells, alarms, sirens and crying babies, even during music
-- **Heart Rate**: your latest reading from Apple Health, on request
-- **Place Notes**: notes that play when you return to a place
+- **Sound Alerts**: doorbells, alarms, sirens, horns and crying babies, even during music
+- **Heart Rate**: your latest reading from Apple Health
+- **Voice Lines**: talk to Claude, ChatGPT or Meta AI through your AirPods
+- **Live 3D AirPods** that follow your head in real time
 
 </td>
 </tr>
 </table>
+
+Every feature, with the phrases and gestures that trigger it, is in the
+**[Feature Reference](docs/FEATURES.md)**.
 
 <p align="center">
   <img src="docs/images/pair_front.png" width="32%" alt="AirPods Pro, front view">
@@ -254,6 +264,9 @@ phone action, quickly enough to feel instant and compactly enough to run on the 
 
 ### Reproducing the results
 
+See [eval/README.md](eval/README.md) for setup and commands.
+
+
 | Script | Purpose |
 |---|---|
 | [`eval/mobile_actions_eval.py`](eval/mobile_actions_eval.py) | Google Mobile Actions with Google's exact-match scoring |
@@ -287,13 +300,28 @@ open EDITH.xcodeproj
 ```
 edith-airpods/
 ├── ios/
-│   ├── App/          SwiftUI app: screens, features, services and the agent
+│   ├── App/          SwiftUI app: screens, features, services, the agent and the 3D model
 │   ├── Core/         EdithCore: routing, gestures and speech metrics, with unit tests
 │   └── project.yml   XcodeGen project definition
-├── desk/             Laptop companion for voice and head-tracked cursor control
+├── desk/             EDITH Desk: laptop companion for voice and head-tracked cursor control
 ├── eval/             Scoring scripts for the published benchmark results
-└── docs/images/      Artwork used in this README
+└── docs/
+    ├── FEATURES.md   Complete feature reference
+    └── images/       Artwork and screenshots used in this README
 ```
+
+<br>
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Feature Reference](docs/FEATURES.md) | Every feature, with the phrases and gestures that trigger it |
+| [EDITH Desk](desk/README.md) | Setting up the laptop companion and its commands |
+| [Evaluation](eval/README.md) | Running the benchmark scripts |
+| [Contributing Guide](CONTRIBUTING.md) | How to build, test and submit changes |
+| [Security Policy](SECURITY.md) | Reporting vulnerabilities privately |
+| [Code of Conduct](CODE_OF_CONDUCT.md) | Community standards |
 
 <br>
 
@@ -331,6 +359,7 @@ not open a public issue.
 - [x] Superior Mode, with nod and shake confirmation
 - [x] Native iOS design
 - [x] EDITH-Small: 94.2% on Google Mobile Actions
+- [x] Live 3D AirPods model
 - [ ] EDITH-Small in the app
 - [ ] Improved handling of requests no tool can serve
 - [ ] Hindi and Hinglish EarBench-Voice, recorded through earbuds
