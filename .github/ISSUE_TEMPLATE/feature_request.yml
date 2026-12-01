@@ -1,0 +1,24 @@
+name: Feature request
+description: An idea that would make EDITH more useful
+labels: [enhancement]
+body:
+  - type: textarea
+    id: moment
+    attributes:
+      label: The moment
+      description: Describe a real situation where you wished EDITH could help.
+      placeholder: I was walking to class and wanted to...
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What should EDITH say or do?
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Alternatives you've tried, similar apps, sketches or links.
