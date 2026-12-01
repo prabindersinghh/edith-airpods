@@ -1,0 +1,106 @@
+# EDITH: the Xcode project, defined as code.
+# There is no Mac: XcodeGen generates the .xcodeproj in CI (.github/workflows/ios.yml).
+name: EDITH
+
+options:
+  bundleIdPrefix: com.prabindersingh
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+packages:
+  EdithCore:
+    path: Core
+  MLXSwiftLM:
+    url: https://github.com/ml-explore/mlx-swift-lm
+    exactVersion: 3.31.4
+  SwiftTransformers:
+    url: https://github.com/huggingface/swift-transformers
+    from: 1.3.0
+  SpeechSwift:
+    url: https://github.com/soniqo/speech-swift
+    revision: 8effd8f8cbcb6aa1b9355cc6120c2290f05eafd7
+
+settings:
+  base:
+    # Swift 5 mode: no one can debug on device here, and Swift 6 strict concurrency turns
+    # the callback APIs of Speech, AVFoundation and Core Motion into compile errors.
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.6.0"
+    CURRENT_PROJECT_VERSION: "7"
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+    CODE_SIGN_IDENTITY: ""
+
+schemes:
+  EDITH:
+    build:
+      targets:
+        EDITH: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+
+targets:
+  EDITH:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - "EDITH-Tiny"
+      # EDITH-Tiny model weights, fetched by CI from the edith-tiny release and shipped in the app.
+      - path: App/EDITH-Tiny
+        type: folder
+        buildPhase: resources
+        optional: true
+    dependencies:
+      - package: EdithCore
+      - package: MLXSwiftLM
+        product: MLXLLM
+      - package: MLXSwiftLM
+        product: MLXLMCommon
+      - package: SwiftTransformers
+        product: Tokenizers
+      - package: SpeechSwift
+        product: KokoroTTS
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: EDITH
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSMicrophoneUsageDescription: "EDITH listens through your AirPods in Superior Mode to transcribe, whisper and remember. Audio is never stored; only the text."
+        NSSpeechRecognitionUsageDescription: "EDITH turns what your microphone hears into text for whispers, voice commands and your Total Recall memory."
+        NSCalendarsFullAccessUsageDescription: "EDITH reads your calendar and adds events when you ask her by voice."
+        NSRemindersFullAccessUsageDescription: "EDITH saves reminders when you ask her by voice."
+        NSLocationWhenInUseUsageDescription: "EDITH works out travel time to your next meeting so she can tell you when to leave."
+        NSContactsUsageDescription: "EDITH looks up an email address when you ask her to write to someone."
+        NSAppleMusicUsageDescription: "EDITH plays, pauses and skips music when you ask her."
+        NSCameraUsageDescription: "EDITH uses the camera when you ask what's in front of you or to read a sign."
+        NSHealthShareUsageDescription: "EDITH reads your heart rate from Apple Health when you ask for it."
+        NSLocalNetworkUsageDescription: "EDITH talks to EDITH Desk on your laptop to move the pointer with your head and run voice commands."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "EDITH keeps giving walking directions with the phone in your pocket."
+        NSMotionUsageDescription: "EDITH reads your AirPods' head motion so you can give silent commands with a tilt, nod or shake."
+        UILaunchScreen: {}
+        UIUserInterfaceStyle: Dark
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # Keeps listening with the screen locked and the phone in a pocket.
+        UIBackgroundModes:
+          - audio
+          - location
+        # Memory files are visible in the Files app.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        EdithGitSHA: $(EDITH_GIT_SHA)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.prabindersingh.edith
+        PRODUCT_NAME: EDITH
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: "NO"
+        EDITH_GIT_SHA: "local"

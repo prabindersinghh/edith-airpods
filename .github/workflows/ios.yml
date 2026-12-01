@@ -1,0 +1,128 @@
+name: EDITH unsigned IPA
+
+# Builds EDITH on a macOS runner and uploads an UNSIGNED .ipa. There is no Mac: the IPA is
+# signed and installed from Windows with Sideloadly (README.md).
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    name: Test, build, package
+    runs-on: macos-15
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      # Xcode 26: the high-quality AirPods microphone option is an iOS 26 SDK API.
+      - name: Select Xcode 26
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; else echo "::warning::No Xcode 26 on this image"; fi
+          xcodebuild -version
+
+      - name: Unit tests (EdithCore, no simulator)
+        working-directory: ios/Core
+        run: swift test
+
+      - name: Draw the app icon
+        working-directory: ios
+        run: |
+          swiftc -O Scripts/make_icon.swift -o "$RUNNER_TEMP/make_icon"
+          "$RUNNER_TEMP/make_icon" App/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+
+      - name: Fetch the EDITH-Tiny model (if a release exists)
+        working-directory: ios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=edith-tiny-v4
+          gh release view "$TAG" >/dev/null 2>&1 || TAG=edith-tiny-v2
+          if gh release download "$TAG" -p 'edith-tiny-mlx.zip' -D "$RUNNER_TEMP" 2>/dev/null; then
+            unzip -q "$RUNNER_TEMP/edith-tiny-mlx.zip" -d "$RUNNER_TEMP/tiny" || true   # v2 zip also holds ../results
+            SRC=$(find "$RUNNER_TEMP/tiny" -maxdepth 1 -type d -name '*mlx-8bit' | head -1)
+            echo "EDITH-Tiny from release $TAG: $SRC"
+            mkdir -p App/EDITH-Tiny
+            cp -R "$SRC/." App/EDITH-Tiny/
+            ls -la App/EDITH-Tiny
+          else
+            echo "No EDITH-Tiny release yet; building without the model."
+            mkdir -p App/EDITH-Tiny
+            echo "EDITH-Tiny model not bundled in this build." > App/EDITH-Tiny/README.txt
+          fi
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          mkdir -p Support
+          xcodegen generate
+
+      - name: Build for device, unsigned
+        working-directory: ios
+        run: |
+          set -o pipefail
+          build() {
+            xcodebuild \
+              -project EDITH.xcodeproj \
+              -scheme EDITH \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              -skipMacroValidation -skipPackagePluginValidation               CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+              EDITH_GIT_SHA="${GITHUB_SHA::7}" \
+              build 2>&1 | tee build.log
+          }
+          if ! build; then
+            echo "::group::Compiler errors"
+            grep -nE "error:|fatal error" build.log | head -80 || true
+            echo "::endgroup::"
+            if grep -qE "is not installed|Unable to find a destination" build.log; then
+              xcodebuild -downloadPlatform iOS
+              build
+            else
+              exit 1
+            fi
+          fi
+
+      - name: Package the IPA
+        working-directory: ios
+        run: |
+          APP=build/Build/Products/Release-iphoneos/EDITH.app
+          test -d "$APP"
+          plutil -p "$APP/Info.plist" | head -40
+          rm -rf Payload EDITH.ipa
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry EDITH.ipa Payload
+          ls -lh EDITH.ipa
+
+      - name: Upload the IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: EDITH-ipa
+          path: ios/EDITH.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: ios/build.log
+          if-no-files-found: ignore
+          retention-days: 7
