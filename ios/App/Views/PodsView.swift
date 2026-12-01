@@ -68,7 +68,7 @@ struct PodsView: View {
     private var live3D: some View {
         VStack(spacing: 14) {
             ZStack {
-                Aura(on: head.isStreaming)
+                Aura(on: head.isStreaming || ScreenshotMode.demo)
                     .frame(width: 320, height: 320)
                 AirPodsView(model: AirPodsStage.shared.scene)
                     .frame(height: 300)

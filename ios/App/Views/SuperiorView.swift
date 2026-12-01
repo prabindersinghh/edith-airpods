@@ -41,7 +41,11 @@ struct SuperiorView: View {
 
     // MARK: Hero: the reactor is the power button
 
+    /// On, or shown as on for README screenshots.
+    private var isOn: Bool { suit.superior || ScreenshotMode.demo }
+
     private var statusTitle: String {
+        if ScreenshotMode.demo { return "Listening" }
         if !suit.superior { return "Superior Mode off" }
         if suit.asleep { return "Asleep" }
         if suit.call != nil { return "On call with \(suit.call?.label ?? "")" }
@@ -51,31 +55,32 @@ struct SuperiorView: View {
     }
 
     private var statusHint: String {
-        if !suit.superior { return "Tap the reactor to bring \(settings.name) online" }
+        if ScreenshotMode.demo { return "Say \"\(settings.name)\" and talk." }
+        if !suit.superior { return "Tap Start to bring \(settings.name) online" }
         if suit.asleep { return "Say \"\(settings.name), wake up\" or tap the reactor" }
-        return "Say \"\(settings.name)\" and talk. Tap the reactor to turn off."
+        return "Say \"\(settings.name)\" and talk."
     }
 
     private var hero: some View {
         VStack(spacing: 18) {
             ZStack {
-                HeroAura(listener: suit.listener, on: suit.superior && !suit.asleep)
+                HeroAura(listener: suit.listener, on: isOn && !suit.asleep)
                     .frame(width: 340, height: 340)
                 AirPodsView(model: AirPodsStage.shared.scene)
                     .frame(height: 290)
-                    .scaleEffect(suit.superior ? 1 : 0.92)
-                    .opacity(suit.superior ? 1 : 0.75)
+                    .scaleEffect(isOn ? 1 : 0.92)
+                    .opacity(isOn ? 1 : 0.75)
             }
             .frame(maxWidth: .infinity)
             .frame(height: 300)
-            .onAppear { AirPodsStage.shared.scene.setActive(suit.superior && !suit.asleep) }
-            .onChange(of: suit.superior) { AirPodsStage.shared.scene.setActive(suit.superior && !suit.asleep) }
-            .onChange(of: suit.asleep) { AirPodsStage.shared.scene.setActive(suit.superior && !suit.asleep) }
+            .onAppear { AirPodsStage.shared.scene.setActive(isOn && !suit.asleep) }
+            .onChange(of: suit.superior) { AirPodsStage.shared.scene.setActive(isOn && !suit.asleep) }
+            .onChange(of: suit.asleep) { AirPodsStage.shared.scene.setActive(isOn && !suit.asleep) }
             .accessibilityHidden(true)
 
             VStack(spacing: 6) {
                 HStack(spacing: 10) {
-                    if suit.superior && !suit.asleep {
+                    if isOn && !suit.asleep {
                         HeroBars(listener: suit.listener)
                             .transition(.scale.combined(with: .opacity))
                     }
@@ -118,7 +123,7 @@ struct SuperiorView: View {
     /// Start is a white pill, like Apple's primary buttons on black. Once on, it becomes glass.
     @ViewBuilder
     private var powerButton: some View {
-        let on = suit.superior
+        let on = isOn
         Button {
             suit.toggle()
         } label: {

@@ -105,23 +105,37 @@ extension View {
     }
 }
 
+/// Launch arguments for README screenshots taken in the Simulator:
+/// `-EDITHTab 3` opens a tab, `-EDITHDemo YES` shows EDITH as online without a microphone.
+enum ScreenshotMode {
+    static let demo = UserDefaults.standard.bool(forKey: "EDITHDemo")
+    static let tab = UserDefaults.standard.integer(forKey: "EDITHTab")
+}
+
 struct ContentView: View {
     @EnvironmentObject var suit: Suit
+    @State private var tab = ScreenshotMode.tab
 
     var body: some View {
-        TabView {
+        TabView(selection: $tab) {
             SuperiorView()
                 .tabItem { Label("EDITH", systemImage: "sparkles") }
+                .tag(0)
             RecallView()
                 .tabItem { Label("Recall", systemImage: "brain.head.profile") }
+                .tag(1)
             BriefView(briefing: suit.briefing)
                 .tabItem { Label("Brief", systemImage: "headphones") }
+                .tag(2)
             PodsView(head: suit.head)
                 .tabItem { Label("AirPods", systemImage: "airpods.pro") }
+                .tag(3)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+                .tag(4)
         }
-        .overlay { EdgeGlow(active: suit.inConversation || suit.capture != .none || suit.thinking,
+        .overlay { EdgeGlow(active: suit.inConversation || suit.capture != .none || suit.thinking
+                                || (ScreenshotMode.demo && tab == 0),
                             thinking: suit.thinking) }
         .onAppear { AirPodsStage.shared.attach(suit.head) }
     }

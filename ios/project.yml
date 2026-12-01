@@ -50,6 +50,10 @@ targets:
       - path: App
         excludes:
           - "EDITH-Tiny"
+          - "Models"
+      # The AirPods Pro 3 model (exported from Blender) for the live 3D view.
+      - path: App/Models
+        buildPhase: resources
       # EDITH-Tiny model weights, fetched by CI from the edith-tiny release and shipped in the app.
       - path: App/EDITH-Tiny
         type: folder

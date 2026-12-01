@@ -134,9 +134,37 @@ final class AirPodsScene {
         let s = 3.2 / size
         node.scale = SCNVector3(s, s, s)
         node.position = SCNVector3(-(lo.x + hi.x) / 2 * s, -(lo.y + hi.y) / 2 * s, -(lo.z + hi.z) / 2 * s)
+        restyle(node)
         let wrapper = SCNNode()
         wrapper.addChildNode(node)
         return wrapper
+    }
+
+    /// USD carries only a simplified material, so set the finish here by material name.
+    private static func restyle(_ node: SCNNode) {
+        node.enumerateHierarchy { child, _ in
+            guard let geometry = child.geometry else { return }
+            geometry.materials = geometry.materials.map { m in
+                let name = (m.name ?? "").lowercased()
+                let new: SCNMaterial
+                if name.contains("white") {
+                    new = gloss()
+                } else if name.contains("silicone") {
+                    new = matte(UIColor(white: 0.9, alpha: 1))
+                } else if name.contains("chrome") {
+                    new = metal()
+                } else if name.contains("grey") {
+                    new = matte(UIColor(white: 0.55, alpha: 1))
+                } else if name.contains("mesh") || name.contains("glass") || name.contains("lens")
+                            || name.contains("window") {
+                    new = matte(UIColor(white: 0.08, alpha: 1))
+                } else {
+                    return m
+                }
+                new.name = m.name
+                return new
+            }
+        }
     }
 
     private static func buildPair() -> SCNNode {
