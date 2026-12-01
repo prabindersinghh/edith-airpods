@@ -131,7 +131,7 @@ final class AirPodsScene {
         let (lo, hi) = node.boundingBox
         let size = max(hi.x - lo.x, hi.y - lo.y, hi.z - lo.z)
         guard size > 0 else { return nil }
-        let s = 3.2 / size
+        let s = 3.0 / size
         node.scale = SCNVector3(s, s, s)
         node.position = SCNVector3(-(lo.x + hi.x) / 2 * s, -(lo.y + hi.y) / 2 * s, -(lo.z + hi.z) / 2 * s)
         restyle(node)
