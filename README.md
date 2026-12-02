@@ -5,7 +5,7 @@
 <br>
 <br>
 
-**An open-source, on-device assistant for AirPods Pro and iPhone.**<br>
+**An AI agent that turns AirPods Pro into a hands-free computer.**<br>
 Speak naturally. EDITH answers in your ear, gets things done, and asks for a nod before it acts.
 
 <br>
@@ -14,6 +14,7 @@ Speak naturally. EDITH answers in your ear, gets things done, and asks for a nod
 [![Platform](https://img.shields.io/badge/Platform-iOS%2026-1D1D1F?style=flat-square&logo=apple&logoColor=white)](#requirements)
 [![Swift](https://img.shields.io/badge/Swift-SwiftUI-F05138?style=flat-square&logo=swift&logoColor=white)](ios)
 [![Build](https://img.shields.io/github/actions/workflow/status/prabindersinghh/edith-airpods/ios.yml?branch=main&style=flat-square&label=Build)](../../actions)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Model-EDITH--Small-FFD21E?style=flat-square)](https://huggingface.co/prabindersinghh/EDITH-Small)
 [![PRs](https://img.shields.io/badge/PRs-welcome-34C759?style=flat-square)](CONTRIBUTING.md)
 
 [Overview](#overview) &nbsp;·&nbsp;
@@ -43,6 +44,12 @@ taking out your phone.
 <br>
 
 <div align="center">
+<img src="docs/images/screens.png" alt="EDITH on iPhone: Superior Mode, live 3D AirPods, Total Recall and Daily Briefing" width="100%">
+</div>
+
+<br>
+
+<div align="center">
 <img src="docs/images/results.png" alt="EDITH-Small: 94.2% on Google Mobile Actions, 71.5% on Berkeley Function Calling, 87.2% on EarBench-Voice" width="100%">
 <sub>Benchmark methodology is described in <a href="#models-and-benchmarks">Models and Benchmarks</a>.</sub>
 </div>
@@ -59,12 +66,13 @@ taking out your phone.
 6. [Models and Benchmarks](#models-and-benchmarks)
 7. [Building from Source](#building-from-source)
 8. [Project Structure](#project-structure)
-9. [Contributing](#contributing)
-10. [Privacy and Security](#privacy-and-security)
-11. [Roadmap](#roadmap)
-12. [FAQ](#faq)
-13. [Acknowledgements](#acknowledgements)
-14. [License](#license)
+9. [Documentation](#documentation)
+10. [Contributing](#contributing)
+11. [Privacy and Security](#privacy-and-security)
+12. [Roadmap](#roadmap)
+13. [FAQ](#faq)
+14. [Acknowledgements](#acknowledgements)
+15. [License](#license)
 
 <br>
 
@@ -88,7 +96,7 @@ A Mac and a paid developer account are not required.
 2. Install the IPA with Sideloadly, signing in with your Apple ID.
 3. On the iPhone, go to **Settings › General › VPN & Device Management** and trust your Apple ID.
 4. Open EDITH and allow access to the microphone, speech recognition and motion.
-5. Tap the reactor to start **Superior Mode**.
+5. Tap **Start EDITH** to turn on **Superior Mode**.
 
 > [!NOTE]
 > Apps signed with a free Apple ID expire after seven days and must be reinstalled.
@@ -109,55 +117,55 @@ request, continue speaking without the wake word. EDITH understands English and 
 | "Email Priya that I'm running ten minutes late." | Drafts the email, reads it back, sends after a nod |
 | "What's in front of me?" | Reads text or describes the scene through the camera |
 | "Take me to the station." | Gives spoken, turn-by-turn walking directions |
+| "Tell Claude Code to add a login page." | Types the task into your laptop's terminal and presses Enter after a nod |
 
 <br>
 
 ## Features
 
-<table>
-<tr>
-<td width="50%" valign="top">
+22 features in three groups, the same as in the EDITH film.
 
-#### Everyday
-- **Natural conversation** with no wake word between turns
-- **Actions** across web search, Calendar, Reminders, Mail drafts, Google Drive, Apple Music and Contacts
-- **Head gestures**: nod to confirm, shake to cancel
-- **Neural voice** on device (Kokoro), in English and Hindi
-- **Siri and Shortcuts**: "Ask EDITH" from Siri, Shortcuts or the Action button
 
-</td>
-<td width="50%" valign="top">
+#### Work, hands-free
 
-#### Work
-- **Whisper Copilot**: a single suggested line when you need a reply
-- **Meeting Autopilot**: a two-line recap with action items, saved with a nod
-- **Total Recall**: a searchable on-device transcript of your day
-- **Speech Coach**: discreet cues on pace and filler words
-- **Laptop Link**: voice control and head-tracked cursor for your computer ([`desk/`](desk))
+| | Feature | |
+|---|---|---|
+| `01` | **Code through your AirPods** | Say "Tell Claude Code to…". EDITH types it into your terminal; nod to run it. Works with Codex or any CLI agent |
+| `02` | **Call any AI** | "EDITH, get Claude on the line." Talk to Claude, ChatGPT or Meta Llama straight from your AirPods |
+| `03` | **Whisper Copilot** | Put on the spot? EDITH whispers one line in your ear. Nobody else hears it |
+| `04` | **Nod & shake** | EDITH reads it back first. Nod to send, shake to cancel. No screen, no tap |
+| `05` | **Total Recall** | A searchable, on-device transcript of your day. "What did Rahul say about the deadline?" |
+| `06` | **Meeting Autopilot** | After every meeting, a two-line recap and the action items, saved with a nod |
+| `07` | **Speech Coach** | Discreet cues on pace and filler words while you present |
+| `08` | **Laptop Link** | Turn your head to move the cursor, double nod to click. "Open Chrome." "Next slide." |
+| `09` | **Actions** | Calendar, Reminders, Mail, Gmail, Drive, Music, Contacts and web search. Just ask |
+| `10` | **Meeting heads-up** | "Your call starts in 10 minutes. Leave now, it's 25 minutes away." |
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+#### Move freely
 
-#### On the Move
-- **Listen and Learn**: PDFs, notes and web pages read aloud
-- **Walk Guide**: spoken turn-by-turn directions
-- **Look**: reads text and describes scenes through the camera
-- **Translate**: live translation into your ear
+| | Feature | |
+|---|---|---|
+| `11` | **Look** | Point your camera. EDITH reads text and describes the scene, in your ear |
+| `12` | **Translate** | Live translation into your ear for signs, menus and conversations, in 19 languages |
+| `13` | **Walk Guide** | Spoken turn-by-turn directions. Eyes up, phone away |
+| `14` | **Listen & Learn** | PDFs, notes and web pages read aloud. It resumes where you stopped |
+| `15` | **Daily Briefing** | Your day, calendar, mail and news, read to you while you walk |
+| `16` | **Place Notes** | Leave a note at a place. EDITH plays it when you come back |
 
-</td>
-<td width="50%" valign="top">
+#### Always with you
 
-#### Wellbeing
-- **Posture Coach**: AirPods head tracking detects slouching
-- **Sound Alerts**: doorbells, alarms, sirens and crying babies, even during music
-- **Heart Rate**: your latest reading from Apple Health, on request
-- **Place Notes**: notes that play when you return to a place
+| | Feature | |
+|---|---|---|
+| `17` | **Natural conversation** | Say "EDITH" once, then just keep talking. No wake word between turns |
+| `18` | **Neural voice** | A natural on-device voice (Kokoro), in English and Hindi |
+| `19` | **Siri & Shortcuts** | "Ask EDITH" from Siri, Shortcuts or the Action button |
+| `20` | **Posture Coach** | AirPods head tracking spots a slouch, then a gentle chime |
+| `21` | **Sound Alerts** | Doorbells, alarms, sirens and crying babies, even with music playing |
+| `22` | **Heart Rate** | Ask for your latest reading from Apple Health |
 
-</td>
-</tr>
-</table>
+Also: the live 3D AirPods view that follows your head, Bookmarks, sleep and wake by voice, and stem
+controls. Every feature, with the phrases and gestures that trigger it, is in the
+**[Feature Reference](docs/FEATURES.md)**.
 
 <p align="center">
   <img src="docs/images/pair_front.png" width="32%" alt="AirPods Pro, front view">
@@ -216,8 +224,8 @@ phone action, quickly enough to feel instant and compactly enough to run on the 
 | FunctionGemma, Google's published figure | 270M | 85% | |
 
 > [!IMPORTANT]
-> Model weights are not included in this repository. The application is open source; the EDITH
-> models are not publicly released. To request research access, please open an issue.
+> **EDITH-Small weights: releasing soon on [Hugging Face](https://huggingface.co/prabindersinghh/EDITH-Small).**
+> The model card and full results are there now. Model weights are not part of this repository.
 
 ### Comparison with other small models
 
@@ -247,6 +255,9 @@ phone action, quickly enough to feel instant and compactly enough to run on the 
   benchmark.
 
 ### Reproducing the results
+
+See [eval/README.md](eval/README.md) for setup and commands.
+
 
 | Script | Purpose |
 |---|---|
@@ -281,13 +292,28 @@ open EDITH.xcodeproj
 ```
 edith-airpods/
 ├── ios/
-│   ├── App/          SwiftUI app: screens, features, services and the agent
+│   ├── App/          SwiftUI app: screens, features, services, the agent and the 3D model
 │   ├── Core/         EdithCore: routing, gestures and speech metrics, with unit tests
 │   └── project.yml   XcodeGen project definition
-├── desk/             Laptop companion for voice and head-tracked cursor control
+├── desk/             EDITH Desk: laptop companion for voice and head-tracked cursor control
 ├── eval/             Scoring scripts for the published benchmark results
-└── docs/images/      Artwork used in this README
+└── docs/
+    ├── FEATURES.md   Complete feature reference
+    └── images/       Artwork and screenshots used in this README
 ```
+
+<br>
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [Feature Reference](docs/FEATURES.md) | Every feature, with the phrases and gestures that trigger it |
+| [EDITH Desk](desk/README.md) | Setting up the laptop companion and its commands |
+| [Evaluation](eval/README.md) | Running the benchmark scripts |
+| [Contributing Guide](CONTRIBUTING.md) | How to build, test and submit changes |
+| [Security Policy](SECURITY.md) | Reporting vulnerabilities privately |
+| [Code of Conduct](CODE_OF_CONDUCT.md) | Community standards |
 
 <br>
 
@@ -325,6 +351,7 @@ not open a public issue.
 - [x] Superior Mode, with nod and shake confirmation
 - [x] Native iOS design
 - [x] EDITH-Small: 94.2% on Google Mobile Actions
+- [x] Live 3D AirPods model
 - [ ] EDITH-Small in the app
 - [ ] Improved handling of requests no tool can serve
 - [ ] Hindi and Hinglish EarBench-Voice, recorded through earbuds
@@ -367,7 +394,8 @@ next. Until then, private builds use EDITH-Tiny and public builds use Apple's on
 <details>
 <summary><b>Can the EDITH models be used in other projects?</b></summary>
 <br>
-The weights are not publicly released. For research access, open an issue describing your use.
+EDITH-Small's weights are releasing soon on
+<a href="https://huggingface.co/prabindersinghh/EDITH-Small">Hugging Face</a>. Follow the page to be notified.
 </details>
 
 <details>

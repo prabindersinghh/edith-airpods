@@ -11,138 +11,14 @@ struct InfoRow: Identifiable {
     let value: String
 }
 
-/// A 3D head wearing AirPods that turns with your real head, drawn by SceneKit on its own
-/// render loop so it never slows the rest of the app.
-final class HeadScene {
-    let scene = SCNScene()
-    private let head = SCNNode()
-
-    init() {
-        let gold = UIColor(red: 0.20, green: 0.82, blue: 1.0, alpha: 1)
-
-        let skull = SCNSphere(radius: 1)
-        skull.segmentCount = 48
-        skull.firstMaterial = Self.material(UIColor(white: 0.16, alpha: 1), metal: 0.6, rough: 0.35)
-        head.addChildNode(SCNNode(geometry: skull))
-
-        // EDITH glasses: a glowing gold visor across the face.
-        let visor = SCNBox(width: 1.25, height: 0.2, length: 0.25, chamferRadius: 0.08)
-        let visorMat = Self.material(gold, metal: 0.8, rough: 0.2)
-        visorMat.emission.contents = gold.withAlphaComponent(0.6)
-        visor.firstMaterial = visorMat
-        let visorNode = SCNNode(geometry: visor)
-        visorNode.position = SCNVector3(0, 0.22, 0.88)
-        head.addChildNode(visorNode)
-
-        // Nose, so it is obvious which way the head faces.
-        let nose = SCNCone(topRadius: 0, bottomRadius: 0.13, height: 0.3)
-        nose.firstMaterial = Self.material(UIColor(white: 0.22, alpha: 1), metal: 0.5, rough: 0.4)
-        let noseNode = SCNNode(geometry: nose)
-        noseNode.eulerAngles = SCNVector3(Float.pi / 2, 0, 0)
-        noseNode.position = SCNVector3(0, -0.05, 1.05)
-        head.addChildNode(noseNode)
-
-        // AirPods Pro: a white bud in each ear with a stem pointing down.
-        for side in [-1.0, 1.0] {
-            let pod = SCNNode()
-            let bud = SCNSphere(radius: 0.2)
-            bud.firstMaterial = Self.material(.white, metal: 0.1, rough: 0.15)
-            pod.addChildNode(SCNNode(geometry: bud))
-            let stem = SCNCapsule(capRadius: 0.07, height: 0.55)
-            stem.firstMaterial = Self.material(.white, metal: 0.1, rough: 0.15)
-            let stemNode = SCNNode(geometry: stem)
-            stemNode.position = SCNVector3(0, -0.3, 0.08)
-            pod.addChildNode(stemNode)
-            pod.position = SCNVector3(Float(side) * 1.02, 0.02, 0)
-            head.addChildNode(pod)
-        }
-        scene.rootNode.addChildNode(head)
-
-        let camera = SCNCamera()
-        camera.fieldOfView = 40
-        let cameraNode = SCNNode()
-        cameraNode.camera = camera
-        cameraNode.position = SCNVector3(0, 0.3, 5)
-        scene.rootNode.addChildNode(cameraNode)
-
-        let key = SCNNode()
-        key.light = SCNLight()
-        key.light?.type = .directional
-        key.light?.intensity = 900
-        key.eulerAngles = SCNVector3(-0.6, 0.5, 0)
-        scene.rootNode.addChildNode(key)
-        let ambient = SCNNode()
-        ambient.light = SCNLight()
-        ambient.light?.type = .ambient
-        ambient.light?.intensity = 350
-        scene.rootNode.addChildNode(ambient)
-    }
-
-    private static func material(_ color: UIColor, metal: CGFloat, rough: CGFloat) -> SCNMaterial {
-        let m = SCNMaterial()
-        m.lightingModel = .physicallyBased
-        m.diffuse.contents = color
-        m.metalness.contents = metal
-        m.roughness.contents = rough
-        return m
-    }
-
-    func apply(pitch: Double, yaw: Double, roll: Double) {
-        head.eulerAngles = SCNVector3(Float(-pitch), Float(yaw), Float(-roll))
-    }
-}
-
-struct HeadSceneView: UIViewRepresentable {
-    let model: HeadScene
-
-    func makeUIView(context: Context) -> SCNView {
-        let view = SCNView()
-        view.scene = model.scene
-        view.backgroundColor = .clear
-        view.antialiasingMode = .multisampling4X
-        view.preferredFramesPerSecond = 30
-        view.allowsCameraControl = false
-        return view
-    }
-
-    func updateUIView(_ uiView: SCNView, context: Context) {}
-}
-
-/// Feeds the 3D head and gathers the numbers for the AirPods tab.
+/// Gathers the numbers for the AirPods tab.
 final class PodsModel: ObservableObject {
-    let scene = HeadScene()
     @Published var route: [InfoRow] = []
     @Published var words = 0
     @Published var conversations = 0
     @Published var whispers = 0
     @Published var bookmarks = 0
     @Published var phoneBattery: Float = -1
-
-    private var reference: CMAttitude?
-    private var lastDraw: CFTimeInterval = 0
-
-    func attach(_ head: HeadMotion) {
-        head.onAttitude = { [weak self] attitude in self?.draw(attitude) }
-    }
-
-    func detach(_ head: HeadMotion) {
-        head.onAttitude = nil
-    }
-
-    /// The next sample becomes "looking straight ahead".
-    func recenter() {
-        reference = nil
-    }
-
-    private func draw(_ attitude: CMAttitude) {
-        let now = CACurrentMediaTime()
-        guard now - lastDraw > 1.0 / 30 else { return }
-        lastDraw = now
-        guard let relative = attitude.copy() as? CMAttitude else { return }
-        if reference == nil { reference = attitude.copy() as? CMAttitude }
-        if let reference = reference { relative.multiply(byInverseOf: reference) }
-        scene.apply(pitch: relative.pitch, yaw: relative.yaw, roll: relative.roll)
-    }
 
     func refresh(_ suit: Suit) {
         route = suit.audio.routeRows()
@@ -160,6 +36,7 @@ struct PodsView: View {
     @EnvironmentObject var suit: Suit
     @ObservedObject var head: HeadMotion
     @StateObject private var model = PodsModel()
+    @State private var recenters = 0
     private let tick = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
     var body: some View {
@@ -179,46 +56,79 @@ struct PodsView: View {
             .navigationTitle("AirPods")
         }
         .onAppear {
-            model.attach(head)
             head.start()
             model.refresh(suit)
         }
         .onDisappear {
-            model.detach(head)
             if !suit.superior { head.stop() }
         }
         .onReceive(tick) { _ in model.refresh(suit) }
     }
 
     private var live3D: some View {
-        Card(title: "Live", systemImage: "rotate.3d") {
-            ZStack(alignment: .bottomTrailing) {
-                HeadSceneView(model: model.scene)
-                    .frame(height: 280)
-                Button {
-                    model.recenter()
-                    head.setUpright()
-                } label: {
-                    Label("Recenter", systemImage: "scope")
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
+        VStack(spacing: 14) {
+            ZStack {
+                Aura(on: head.isStreaming || ScreenshotMode.demo)
+                    .frame(width: 320, height: 320)
+                AirPodsView(model: AirPodsStage.shared.scene)
+                    .frame(height: 300)
             }
-            HStack {
-                Circle().fill(head.isStreaming ? Color.green : Color.gray).frame(width: 8, height: 8)
+            .frame(maxWidth: .infinity)
+            .frame(height: 300)
+            .onAppear { AirPodsStage.shared.scene.setActive(head.isStreaming) }
+            .onChange(of: head.isStreaming) { AirPodsStage.shared.scene.setActive(head.isStreaming) }
+
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(head.isStreaming ? Theme.green : Color.gray)
+                    .frame(width: 8, height: 8)
+                    .shadow(color: head.isStreaming ? Theme.green : .clear, radius: 4)
                 Text(head.isStreaming
-                     ? String(format: "Tracking your head · %.0f Hz · %@ bud", head.rateHz, head.sensorBud)
-                     : "Put your AirPods in to see your head move")
+                     ? String(format: "Following your head · %.0f Hz · %@ bud", head.rateHz, head.sensorBud)
+                     : "Put your AirPods in to see them follow your head")
                     .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .contentTransition(.opacity)
             }
-            Text(String(format: "tilt %.0f°   nod %.0f°   turn %.0f°", head.rollDeg, head.pitchDeg, head.yawDeg))
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(.secondary)
+            .animation(Theme.spring, value: head.isStreaming)
+
+            HStack(spacing: 10) {
+                angle("Tilt", head.rollDeg, Theme.blue)
+                angle("Nod", head.pitchDeg, Theme.purple)
+                angle("Turn", head.yawDeg, Theme.pink)
+            }
+
+            Button {
+                AirPodsStage.shared.recenter()
+                head.setUpright()
+                recenters += 1
+            } label: {
+                Label("Recenter", systemImage: "scope")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 10)
+            }
+            .buttonStyle(.plain)
+            .surface(cornerRadius: 22)
+            .sensoryFeedback(.success, trigger: recenters)
         }
     }
 
+    private func angle(_ label: String, _ degrees: Double, _ color: Color) -> some View {
+        VStack(spacing: 4) {
+            Text(String(format: "%.0f°", degrees))
+                .font(.title3.weight(.semibold).monospacedDigit())
+                .contentTransition(.numericText(value: degrees))
+                .animation(.snappy, value: Int(degrees))
+            Text(label).font(.caption).foregroundStyle(color)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 12)
+        .surface(cornerRadius: 18)
+    }
+
     private var connection: some View {
-        Card(title: "Connection", systemImage: "airpods.pro") {
+        Card(title: "Connection", systemImage: "airpods.pro", tint: Theme.blue) {
             ForEach(model.route) { row in
                 HStack {
                     Text(row.label).foregroundStyle(.secondary)
@@ -233,13 +143,13 @@ struct PodsView: View {
     private var posture: some View {
         let measured = head.uprightSeconds + head.tiltedSeconds
         let share = measured > 0 ? head.uprightSeconds / measured : 0
-        return Card(title: "Posture", systemImage: "figure.stand") {
+        return Card(title: "Posture", systemImage: "figure.stand", tint: Theme.green) {
             HStack(spacing: 20) {
                 ZStack {
-                    Circle().stroke(Color.primary.opacity(0.1), lineWidth: 12)
+                    Circle().stroke(Color.white.opacity(0.08), lineWidth: 12)
                     Circle()
                         .trim(from: 0, to: share)
-                        .stroke(share > 0.7 ? Color.green : Theme.accent,
+                        .stroke(AngularGradient(colors: [Theme.mint, Theme.green, Theme.mint], center: .center),
                                 style: StrokeStyle(lineWidth: 12, lineCap: .round))
                         .rotationEffect(.degrees(-90))
                     VStack(spacing: 0) {
@@ -261,7 +171,7 @@ struct PodsView: View {
     }
 
     private var today: some View {
-        Card(title: "EDITH today", systemImage: "sparkles") {
+        Card(title: "EDITH today", systemImage: "sparkles", tint: Theme.purple) {
             HStack {
                 big("\(model.words)", "words heard")
                 big("\(model.conversations)", "conversations")
@@ -276,7 +186,7 @@ struct PodsView: View {
     }
 
     private var battery: some View {
-        Card(title: "Battery", systemImage: "battery.75percent") {
+        Card(title: "Battery", systemImage: "battery.75percent", tint: Theme.mint) {
             HStack {
                 Text("iPhone").foregroundStyle(.secondary)
                 Spacer()

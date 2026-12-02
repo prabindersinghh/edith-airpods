@@ -1,0 +1,96 @@
+name: README screenshots
+
+# Builds EDITH for the iOS Simulator, opens each tab in screenshot mode and saves PNGs.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ui-v2]
+    paths: ['ios/**', '.github/workflows/screenshots.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+      HOMEBREW_NO_INSTALL_CLEANUP: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          NEWEST=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$NEWEST" ] && sudo xcode-select -s "$NEWEST"
+          xcodebuild -version
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          mkdir -p Support App/EDITH-Tiny
+          echo "No model in screenshot builds." > App/EDITH-Tiny/README.txt
+          swiftc -O Scripts/make_icon.swift -o "$RUNNER_TEMP/make_icon"
+          "$RUNNER_TEMP/make_icon" App/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          xcodegen generate
+
+      - name: Pick and boot an iPhone simulator
+        run: |
+          xcrun simctl list devices available
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, re, sys
+          d = json.load(sys.stdin)["devices"]
+          best = None
+          for rt, devs in d.items():
+              if "iOS" not in rt: continue
+              v = tuple(int(x) for x in re.findall(r"(\d+)", rt.split("iOS")[-1])[:2])
+              for dev in devs:
+                  if re.match(r"iPhone \d+ Pro$", dev["name"]):
+                      if best is None or v > best[0]: best = (v, dev["udid"], dev["name"], rt)
+          print(best[1]); print(best, file=sys.stderr)')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project EDITH.xcodeproj -scheme EDITH -configuration Debug \
+            -destination "id=$UDID" -derivedDataPath build \
+            -skipMacroValidation -skipPackagePluginValidation \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|BUILD" || true
+          test -d build/Build/Products/Debug-iphonesimulator/EDITH.app
+
+      - name: Take screenshots
+        working-directory: ios
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/EDITH.app
+          BID=com.prabindersingh.edith
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 \
+            --cellularBars 4 --wifiBars 3 || true
+          xcrun simctl install "$UDID" "$APP"
+          xcrun simctl privacy "$UDID" grant all "$BID" || true
+          mkdir -p shots
+          for t in 0 1 2 3 4; do
+            xcrun simctl terminate "$UDID" "$BID" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$BID" -EDITHDemo YES -EDITHTab $t
+            sleep 12
+            xcrun simctl io "$UDID" screenshot "shots/tab$t.png"
+          done
+          ls -la shots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ios/shots
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: ios/build.log
+          if-no-files-found: ignore

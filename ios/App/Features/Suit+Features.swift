@@ -100,6 +100,30 @@ extension Suit {
             reply(on ? "Head mouse on. Turn your head to move, double-nod to click, shake to stop." : "Head mouse off.")
         case .laptop(let command):
             work { await self.laptop.command(command) }
+        case .code(let agent, let task):
+            codeByVoice(agent: agent, task: task)
+        }
+    }
+
+    /// Types the task into the laptop's focused terminal, reads it back, and presses Enter on a nod.
+    private func codeByVoice(agent: String, task: String) {
+        guard laptop.isConfigured else {
+            reply("Pair your laptop first: run EDITH Desk on it, then add its address and code in Settings, Laptop.")
+            return
+        }
+        holdFollowUp()
+        Task {
+            let typed = await laptop.command("type " + task)
+            await MainActor.run {
+                guard typed == "Typed." else { self.reply(typed); return }
+                self.askToConfirm("I've typed it for \(agent): \(task). Run it?") { [weak self] in
+                    guard let self = self else { return }
+                    self.work {
+                        let sent = await self.laptop.command("press enter")
+                        return sent == "Pressed." ? "Sent to \(agent)." : sent
+                    }
+                }
+            }
         }
     }
 
