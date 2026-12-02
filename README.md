@@ -116,6 +116,7 @@ request, continue speaking without the wake word. EDITH understands English and 
 | "Email Priya that I'm running ten minutes late." | Drafts the email, reads it back, sends after a nod |
 | "What's in front of me?" | Reads text or describes the scene through the camera |
 | "Take me to the station." | Gives spoken, turn-by-turn walking directions |
+| "Tell Claude Code to add a login page." | Types the task into your laptop's terminal and presses Enter after a nod |
 
 <br>
 
@@ -144,6 +145,7 @@ request, continue speaking without the wake word. EDITH understands English and 
 - **Total Recall**: a searchable on-device transcript of your day, with bookmarks
 - **Daily Briefing**: news, pages and your own day, read aloud at the length you choose
 - **Speech Coach**: discreet cues on pace and filler words
+- **Code by Voice**: tell Claude Code or Codex what to build; EDITH types it into your terminal and runs it on a nod
 - **Laptop Link**: voice control and head-tracked cursor for your computer ([`desk/`](desk))
 
 </td>

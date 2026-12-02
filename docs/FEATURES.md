@@ -12,11 +12,12 @@ A complete guide to what EDITH does and how to use each feature. For an overview
 5. [Work](#work)
 6. [On the move](#on-the-move)
 7. [Wellbeing](#wellbeing)
-8. [Laptop Link](#laptop-link)
-9. [Voice Lines](#voice-lines)
-10. [The AirPods tab](#the-airpods-tab)
-11. [Settings](#settings)
-12. [Models and on-device testing](#models-and-on-device-testing)
+8. [Code by Voice](#code-by-voice)
+9. [Laptop Link](#laptop-link)
+10. [Voice Lines](#voice-lines)
+11. [The AirPods tab](#the-airpods-tab)
+12. [Settings](#settings)
+13. [Models and on-device testing](#models-and-on-device-testing)
 
 ---
 
@@ -101,6 +102,17 @@ EDITH's action model turns a request into a single phone action.
 | **Posture Coach** | "Posture on", "How's my posture?". Sit straight and say "I'm sitting straight now" to calibrate |
 | **Sound Alerts** | "Sound alerts on". Doorbells, knocks, alarms, sirens, car horns, a crying baby or a barking dog, announced even with music playing |
 | **Heart Rate** | "What's my heart rate?" reads the latest value from Apple Health |
+
+## Code by Voice
+
+Give a task to the coding agent running in your laptop's terminal, such as Claude Code or Codex,
+without touching the keyboard. Uses [EDITH Desk](../desk/README.md).
+
+1. Open the coding agent in a terminal on your laptop and leave that window focused.
+2. Say "Tell Claude Code to add a login page", "Ask Codex to fix the failing test", or
+   "In my terminal type git status".
+3. EDITH types the task into the terminal and reads it back.
+4. Nod to run it (EDITH presses Enter), or shake to leave it unsent.
 
 ## Laptop Link
 

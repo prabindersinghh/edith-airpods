@@ -23,6 +23,11 @@ The script prints an address and a six-digit pairing code. In EDITH, open
 On macOS, allow your terminal under **System Settings › Privacy & Security › Accessibility** so
 it can move the pointer and press keys.
 
+## Code by Voice
+
+Keep a terminal with Claude Code, Codex or any shell focused on the laptop, then say "Tell Claude
+Code to add a login page". EDITH types the task, reads it back, and presses Enter when you nod.
+
 ## Head mouse
 
 Say "laptop mouse on". Turn your head to move the pointer, and double nod to click. Say

@@ -35,6 +35,11 @@ final class FeatureCommandTests: XCTestCase {
 
     func testOrdinaryTalkIsNotAFeature() {
         XCTAssertNil(p("my laptop is slow today"))
+        XCTAssertEqual(p("EDITH, tell Claude Code to add a login page"),
+                       .code(agent: "Claude Code", task: "add a login page"))
+        XCTAssertEqual(p("ask codex to fix the failing test"), .code(agent: "Codex", task: "fix the failing test"))
+        XCTAssertEqual(p("in my terminal type git status"), .code(agent: "the terminal", task: "git status"))
+        XCTAssertNil(p("tell claude i said hi"))
         XCTAssertNil(p("set a reminder to call mom at 5"))
         XCTAssertNil(p("what's the weather in Delhi"))
     }

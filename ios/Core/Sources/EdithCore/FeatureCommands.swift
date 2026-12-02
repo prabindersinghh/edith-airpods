@@ -20,6 +20,8 @@ public enum Feature: Equatable {
     case look
     case laptopMouse(Bool)
     case laptop(String)
+    /// "Tell Claude Code to add a login page": typed into the laptop's terminal, run after a nod.
+    case code(agent: String, task: String)
 }
 
 public enum FeatureCommands {
@@ -62,6 +64,21 @@ public enum FeatureCommands {
         let s = clean(text)
         guard !s.isEmpty else { return nil }
         let words = Set(s.split(separator: " ").map(String.init))
+
+        // Coding by voice, into the coding agent running in the laptop's terminal.
+        for (agent, names) in [("Claude Code", ["claude code", "cloud code", "claude"]), ("Codex", ["codex"])] {
+            for name in names {
+                if let task = after(s, ["tell \(name) to ", "ask \(name) to ", "\(name) please ", "\(name) "]),
+                   !task.isEmpty, name != "claude" || s.hasPrefix("tell claude to code ") {
+                    let t = name == "claude" ? String(task.dropFirst("code ".count)) : task
+                    if !t.isEmpty { return .code(agent: agent, task: t) }
+                }
+            }
+        }
+        if let task = after(s, ["in my terminal type ", "in the terminal type ", "code mode ", "terminal "]),
+           !task.isEmpty {
+            return .code(agent: "the terminal", task: task)
+        }
 
         // Posture.
         if s.contains("sitting straight") || s.contains("sit straight now") || s.contains("this is upright")
