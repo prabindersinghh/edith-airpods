@@ -91,8 +91,7 @@ taking out your phone.
 
 A Mac and a paid developer account are not required.
 
-1. Open [Actions](../../actions), select the latest successful **EDITH unsigned IPA** run, and
-   download `EDITH.ipa` from its artifacts.
+1. Download `EDITH.ipa` from the [latest release](../../releases/latest).
 2. Install the IPA with Sideloadly, signing in with your Apple ID.
 3. On the iPhone, go to **Settings › General › VPN & Device Management** and trust your Apple ID.
 4. Open EDITH and allow access to the microphone, speech recognition and motion.
@@ -373,7 +372,7 @@ AirPods Pro or AirPods Max. EDITH is designed and tested on AirPods Pro 3.
 <details>
 <summary><b>Is a Mac or a paid Apple Developer account required?</b></summary>
 <br>
-No. GitHub Actions builds the app and Sideloadly installs it with a free Apple ID. Installs made
+No. Download the app from Releases and install it with Sideloadly and a free Apple ID. Installs made
 with a free Apple ID must be renewed every seven days.
 </details>
 
