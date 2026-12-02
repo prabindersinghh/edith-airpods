@@ -14,6 +14,7 @@ Speak naturally. EDITH answers in your ear, gets things done, and asks for a nod
 [![Platform](https://img.shields.io/badge/Platform-iOS%2026-1D1D1F?style=flat-square&logo=apple&logoColor=white)](#requirements)
 [![Swift](https://img.shields.io/badge/Swift-SwiftUI-F05138?style=flat-square&logo=swift&logoColor=white)](ios)
 [![Build](https://img.shields.io/github/actions/workflow/status/prabindersinghh/edith-airpods/ios.yml?branch=main&style=flat-square&label=Build)](../../actions)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Model-EDITH--Small-FFD21E?style=flat-square)](https://huggingface.co/prabindersinghh/EDITH-Small)
 [![PRs](https://img.shields.io/badge/PRs-welcome-34C759?style=flat-square)](CONTRIBUTING.md)
 
 [Overview](#overview) &nbsp;·&nbsp;
@@ -234,8 +235,8 @@ phone action, quickly enough to feel instant and compactly enough to run on the 
 | FunctionGemma, Google's published figure | 270M | 85% | |
 
 > [!IMPORTANT]
-> Model weights are not included in this repository. The application is open source; the EDITH
-> models are not publicly released. To request research access, please open an issue.
+> **EDITH-Small weights: releasing soon on [Hugging Face](https://huggingface.co/prabindersinghh/EDITH-Small).**
+> The model card and full results are there now. Model weights are not part of this repository.
 
 ### Comparison with other small models
 
@@ -404,7 +405,8 @@ next. Until then, private builds use EDITH-Tiny and public builds use Apple's on
 <details>
 <summary><b>Can the EDITH models be used in other projects?</b></summary>
 <br>
-The weights are not publicly released. For research access, open an issue describing your use.
+EDITH-Small's weights are releasing soon on
+<a href="https://huggingface.co/prabindersinghh/EDITH-Small">Hugging Face</a>. Follow the page to be notified.
 </details>
 
 <details>
