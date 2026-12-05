@@ -20,7 +20,7 @@ on the approach before significant work begins.
 
 You don't need a Mac. GitHub Actions builds every pull request that touches `ios/`.
 
-1. Fork the repository and create a branch: `git checkout -b fix/posture-false-alarm`.
+1. Fork the repository, enable workflows in your fork's **Actions** tab, and create a branch: `git checkout -b fix/posture-false-alarm`.
 2. Make your change.
 3. Push to your fork and open a pull request. The **EDITH unsigned IPA** workflow runs the unit
    tests and builds the app. You can download the IPA from the run and install it with

@@ -272,7 +272,8 @@ See [eval/README.md](eval/README.md) for setup and commands.
 
 Every build runs in GitHub Actions, so development does not require a Mac.
 
-1. Fork the repository.
+1. Fork the repository, then open the **Actions** tab of your fork and enable workflows
+   (GitHub turns them off in new forks).
 2. Push a change under `ios/`, open a pull request, or run the **EDITH unsigned IPA** workflow
    manually from the Actions tab.
 3. The workflow runs the unit tests, generates the Xcode project with XcodeGen, builds with
