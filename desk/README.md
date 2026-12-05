@@ -26,7 +26,8 @@ it can move the pointer and press keys.
 ## Code by Voice
 
 Keep a terminal with Claude Code, Codex or any shell focused on the laptop, then say "Tell Claude
-Code to add a login page". EDITH types the task, reads it back, and presses Enter when you nod.
+Code to add a login page". EDITH types the task, reads it back, and presses Enter when you double nod. Tasks that delete,
+overwrite, install or reach the network need a spoken "yes, run it" instead.
 
 ## Head mouse
 

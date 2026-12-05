@@ -112,7 +112,12 @@ without touching the keyboard. Uses [EDITH Desk](../desk/README.md).
 2. Say "Tell Claude Code to add a login page", "Ask Codex to fix the failing test", or
    "In my terminal type git status".
 3. EDITH types the task into the terminal and reads it back.
-4. Nod to run it (EDITH presses Enter), or shake to leave it unsent.
+4. Double nod to run it (EDITH presses Enter), or shake to leave it unsent.
+
+**Risky tasks need your voice.** If the task mentions deleting, overwriting, installing, or the
+network (for example "remove", "install", "push", "deploy", "rm -rf"), a nod is not enough: say
+"yes, run it" to confirm. Plain edits stay on the double nod. Confirmations expire after 15
+seconds, and Claude Code's own approval prompts still apply to anything it then runs.
 
 ## Laptop Link
 

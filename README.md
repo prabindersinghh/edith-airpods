@@ -132,7 +132,7 @@ request, continue speaking without the wake word. EDITH understands English and 
 
 | | Feature | |
 |---|---|---|
-| `01` | **Code through your AirPods** | Say "Tell Claude Code to…". EDITH types it into your terminal; nod to run it. Works with Codex or any CLI agent |
+| `01` | **Code through your AirPods** | Say "Tell Claude Code to…". EDITH types it into your terminal; nod to run it. Risky tasks need a spoken "yes, run it". Works with Codex or any CLI agent |
 | `02` | **Call any AI** | "EDITH, get Claude on the line." Talk to Claude, ChatGPT or Meta Llama straight from your AirPods |
 | `03` | **Whisper Copilot** | Put on the spot? EDITH whispers one line in your ear. Nobody else hears it |
 | `04` | **Nod & shake** | EDITH reads it back first. Nod to send, shake to cancel. No screen, no tap |

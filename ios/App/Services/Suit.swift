@@ -73,6 +73,8 @@ final class Suit: ObservableObject {
     /// An action waiting for a nod (yes) or shake (no).
     fileprivate var pendingConfirm: (() -> Void)?
     fileprivate var confirmTimer: Timer?
+    /// The pending confirmation needs a spoken "yes, run it"; a nod is not enough.
+    fileprivate var spokenOnlyConfirm = false
 
     private var recent: [(t: Date, text: String)] = []
     private var pace = PaceMeter()
@@ -408,7 +410,13 @@ final class Suit: ObservableObject {
             return
         }
 
-        if pendingConfirm != nil, let yes = Self.spokenYesNo(text), answerConfirmation(yes: yes) { return }
+        if pendingConfirm != nil, spokenOnlyConfirm {
+            if let yes = Self.spokenRunIt(text), answerConfirmation(yes: yes) { return }
+            if Self.spokenYesNo(text) == true {
+                say("For this one, please say \"yes, run it\".")
+                return
+            }
+        } else if pendingConfirm != nil, let yes = Self.spokenYesNo(text), answerConfirmation(yes: yes) { return }
 
         if settings.recordRecall { recall.add(.heard, text, at: t) }
         autopilot.heard(text, at: t)
@@ -503,6 +511,10 @@ final class Suit: ObservableObject {
     private func gesture(_ g: HeadGesture) {
         guard !asleep else { return }
         if pendingConfirm != nil {
+            if g == .doubleNod, spokenOnlyConfirm {
+                say("This one needs your voice. Say \"yes, run it\", or shake to cancel.")
+                return
+            }
             if g == .doubleNod, answerConfirmation(yes: true) { return }
             if g == .shake, answerConfirmation(yes: false) { return }
         }
@@ -1096,13 +1108,18 @@ extension Suit {
 
     // MARK: Nod to confirm, shake to cancel
 
-    func askToConfirm(_ summary: String, run: @escaping () -> Void) {
+    func askToConfirm(_ summary: String, spokenOnly: Bool = false, run: @escaping () -> Void) {
         pendingConfirm = run
+        spokenOnlyConfirm = spokenOnly
         confirmTimer?.invalidate()
-        say("\(summary) Nod to confirm, or shake to cancel.") { [weak self] _ in self?.openFollowUp() }
+        let ask = spokenOnly
+            ? "This can delete, install or reach the network, so say \"yes, run it\" to confirm, or shake to cancel."
+            : "Nod to confirm, or shake to cancel."
+        say("\(summary) \(ask)") { [weak self] _ in self?.openFollowUp() }
         confirmTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: false) { [weak self] _ in
             guard let self = self, self.pendingConfirm != nil else { return }
             self.pendingConfirm = nil
+            self.spokenOnlyConfirm = false
             self.say("Okay, I've left it.")
         }
     }
@@ -1111,6 +1128,7 @@ extension Suit {
     func answerConfirmation(yes: Bool) -> Bool {
         guard let run = pendingConfirm else { return false }
         pendingConfirm = nil
+        spokenOnlyConfirm = false
         confirmTimer?.invalidate()
         if yes {
             audio.tone(.ack)
@@ -1120,6 +1138,13 @@ extension Suit {
             say("Cancelled.")
         }
         return true
+    }
+
+    /// For risky confirmations: only "yes, run it" (or "run it") confirms; a plain "yes" does not.
+    static func spokenRunIt(_ text: String) -> Bool? {
+        if spokenYesNo(text) == false { return false }
+        let t = text.lowercased()
+        return t.contains("run it") || t.contains("chala do") ? true : nil
     }
 
     static func spokenYesNo(_ text: String) -> Bool? {

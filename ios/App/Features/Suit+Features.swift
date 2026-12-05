@@ -116,7 +116,8 @@ extension Suit {
             let typed = await laptop.command("type " + task)
             await MainActor.run {
                 guard typed == "Typed." else { self.reply(typed); return }
-                self.askToConfirm("I've typed it for \(agent): \(task). Run it?") { [weak self] in
+                self.askToConfirm("I've typed it for \(agent): \(task).",
+                                  spokenOnly: TerminalRisk.isRisky(task)) { [weak self] in
                     guard let self = self else { return }
                     self.work {
                         let sent = await self.laptop.command("press enter")
