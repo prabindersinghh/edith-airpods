@@ -92,10 +92,13 @@ taking out your phone.
 A Mac and a paid developer account are not required.
 
 1. Download `EDITH.ipa` from the [latest release](../../releases/latest).
-2. Install the IPA with Sideloadly, signing in with your Apple ID.
+2. Install it with Sideloadly, signing in with your Apple ID.
 3. On the iPhone, go to **Settings › General › VPN & Device Management** and trust your Apple ID.
-4. Open EDITH and allow access to the microphone, speech recognition and motion.
-5. Tap **Start EDITH** to turn on **Superior Mode**.
+4. Turn on **Settings › Privacy & Security › Developer Mode** and restart when asked. iOS requires
+   this for apps installed with Sideloadly.
+5. Make sure **Settings › Apple Intelligence & Siri** is on.
+6. Open EDITH and allow access to the microphone, speech recognition and motion.
+7. Tap **Start EDITH** to turn on **Superior Mode**.
 
 > [!NOTE]
 > Apps signed with a free Apple ID expire after seven days and must be reinstalled.
@@ -395,6 +398,38 @@ next. Until then, private builds use EDITH-Tiny and public builds use Apple's on
 <br>
 EDITH-Small's weights are releasing soon on
 <a href="https://huggingface.co/prabindersinghh/EDITH-Small">Hugging Face</a>. Follow the page to be notified.
+</details>
+
+<details>
+<summary><b>The app won't open after installing. What should I check?</b></summary>
+<br>
+<ul>
+<li><b>"Untrusted Developer":</b> trust your Apple ID in Settings › General › VPN & Device Management.</li>
+<li><b>"Developer Mode Required":</b> turn on Settings › Privacy & Security › Developer Mode and restart.</li>
+<li><b>It worked last week:</b> apps signed with a free Apple ID expire after seven days. Reinstall with Sideloadly.</li>
+</ul>
+</details>
+
+<details>
+<summary><b>EDITH says Apple Intelligence is not available.</b></summary>
+<br>
+Public builds use Apple's on-device model. It needs an iPhone 15 Pro or later on iOS 26, with
+Apple Intelligence turned on in Settings and its model fully downloaded (keep the phone on Wi-Fi
+and charging). EDITH shows the exact reason under Settings › Brain.
+</details>
+
+<details>
+<summary><b>How do I use Code by Voice?</b></summary>
+<br>
+Run <a href="desk/README.md">EDITH Desk</a> on your laptop, pair it in Settings › Laptop, open
+Claude Code or Codex in a terminal and keep that window focused. Then say "Tell Claude Code to …".
+</details>
+
+<details>
+<summary><b>Found a bug?</b></summary>
+<br>
+Please <a href="../../issues/new/choose">open an issue</a> with your iPhone, iOS version and
+AirPods model. It helps a lot.
 </details>
 
 <details>
