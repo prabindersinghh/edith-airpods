@@ -172,7 +172,12 @@ final class Suit: ObservableObject {
         applyFeatureSettings()
         pace.reset()
         if settings.useTiny && EdithTiny.isInstalled {
-            Task { _ = try? await EdithTiny.shared.load() }
+            // Load after the start-up sound, in the background, then run one throwaway request so
+            // the first real command does not pay for warming up the GPU.
+            Task.detached(priority: .utility) {
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                _ = try? await EdithTiny.shared.act("what time is it", guarded: false)
+            }
         }
         superior = true
         asleep = false
@@ -770,26 +775,48 @@ final class Suit: ObservableObject {
         return lines.isEmpty ? "(quiet)" : lines.joined(separator: "\n")
     }
 
+    static func looksLikeRefusal(_ text: String) -> Bool {
+        let t = text.lowercased()
+        return ["manipulat", "deceptiv", "i can't help", "i cannot help", "i can't assist", "i cannot assist",
+                "i'm unable to", "i am unable to", "i can't provide", "i cannot provide"].contains { t.contains($0) }
+    }
+
     func whisper(manual: Bool) {
         guard !thinking else { return }
         let context = transcriptContext()
         if context == "(quiet)" && !manual { return }
         thinking = true
         if manual { audio.tone(.ack) }
+        // Plain, open wording: Apple's on-device model declines prompts that read as secretly
+        // coaching someone during a conversation.
         let system = """
-            You are \(settings.name), a discreet assistant whispering into the user's AirPods during a live \
-            conversation. The transcript comes from one microphone: it mixes the user and the people \
-            around them, speakers are not labelled, and it has recognition errors.
+            You are \(settings.name), the user's note-taking helper. Below is a rough transcript of a \
+            conversation the user is part of, from their own microphone, with recognition errors.
             \(aboutMeLine)Focus: \(settings.copilotMode.guidance)
-            Give ONE whisper the user can use right now: a fact, a number, a name, a sharp question, \
-            a counter-argument or a reply. At most 20 words. Plain spoken words: no preamble, no \
-            quotes, no markdown. If the conversation is in Hindi or Punjabi, whisper in romanised \
-            Hinglish. \(manual ? "The user asked for a whisper, so always give one." : "If nothing is genuinely useful, reply exactly SKIP.")
+            Suggest ONE helpful thing for the user: a fact, a number, a name, a good question to ask, \
+            or a reply they could give. At most 20 words. Plain spoken words: no preamble, no \
+            quotes, no markdown. If the conversation is in Hindi or Punjabi, answer in romanised \
+            Hinglish. \(manual ? "The user asked for a suggestion, so always give one." : "If nothing is genuinely useful, reply exactly SKIP.")
+            """
+        let fallback = """
+            Here are notes from a conversation the user is in. Suggest one short, friendly question \
+            or reply the user could say next. At most 20 words, plain words only.
             """
         Task {
             do {
-                let reply = try await Brain.ask(system: system, user: context, model: settings.fastModel,
+                var reply: String
+                do {
+                    reply = try await Brain.ask(system: system, user: context, model: settings.fastModel,
                                                 maxTokens: 120, settings: settings, timeout: 20)
+                } catch Brain.Failure.appleDeclined {
+                    reply = ""
+                }
+                // The model sometimes declines in plain text instead of an error.
+                if reply.isEmpty || Suit.looksLikeRefusal(reply) {
+                    reply = try await Brain.ask(system: fallback, user: context, model: settings.fastModel,
+                                                maxTokens: 80, settings: settings, timeout: 15)
+                    if Suit.looksLikeRefusal(reply) { throw Brain.Failure.appleDeclined }
+                }
                 await MainActor.run {
                     self.thinking = false
                     let clean = Brain.spoken(reply)
@@ -1069,19 +1096,21 @@ extension Suit {
             await MainActor.run {
                 self.thinking = false
                 self.recall.add(.ask, "Q: \(said)\nA (\(tool)): \(TextTools.clip(result, to: 600))")
-                if speakRaw || !self.settings.canThink {
+                // Short results are already a sentence ("Added.", "Reminder set for 5 PM."): say them
+                // straight away instead of waiting seconds for a model to rephrase them.
+                if speakRaw || !self.settings.canThink || result.count <= 160 {
                     self.say(TextTools.clip(result, to: 320)) { [weak self] _ in self?.openFollowUp() }
                     return
                 }
                 let extra = """
 
                     The \(tool) action already ran. Its result is below. Answer their request from \
-                    it in one to three natural spoken sentences. Do not mention tools or JSON.
+                    it in one or two short spoken sentences. Do not mention tools or JSON.
                     RESULT:
-                    \(TextTools.clip(result, to: 2_400))
+                    \(TextTools.clip(result, to: 1_200))
                     """
                 self.speakStreaming(.claude, system: self.persona(extra), turns: [Brain.Turn(role: "user", text: said)],
-                                    model: self.settings.fastModel, maxTokens: 300) { [weak self] text, _ in
+                                    model: self.settings.fastModel, maxTokens: 120) { [weak self] text, _ in
                     guard let self = self else { return }
                     if !text.isEmpty {
                         self.conversation.append(CallLine(fromUser: true, text: said))

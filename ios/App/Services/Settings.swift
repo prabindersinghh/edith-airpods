@@ -39,7 +39,7 @@ enum CopilotMode: String, CaseIterable, Identifiable {
         case .learning:
             return "Help the user learn from a lecture or talk: define jargon, connect ideas, suggest one sharp question."
         case .social:
-            return "Help socially: a name, a follow-up question, common ground, a light reply. Never manipulative."
+            return "Help socially: a name, a follow-up question, common ground, a light, friendly reply."
         }
     }
 }

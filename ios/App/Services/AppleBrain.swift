@@ -48,8 +48,14 @@ enum AppleBrain {
         if #available(iOS 26.0, *) {
             guard isAvailable else { throw Brain.Failure.appleUnavailable(status) }
             let session = LanguageModelSession(instructions: String(instructions.prefix(instructionLimit)))
-            let response = try await session.respond(to: String(prompt.suffix(promptLimit)))
-            return response.content
+            do {
+                let response = try await session.respond(to: String(prompt.suffix(promptLimit)))
+                return response.content
+            } catch let error as LanguageModelSession.GenerationError {
+                if case .guardrailViolation = error { throw Brain.Failure.appleDeclined }
+                if case .refusal = error { throw Brain.Failure.appleDeclined }
+                throw error
+            }
         }
         #endif
         throw Brain.Failure.appleUnavailable(status)
