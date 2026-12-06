@@ -906,11 +906,19 @@ final class Suit: ObservableObject {
     /// Opens the installed Claude or ChatGPT app (their links open the app when it is installed).
     /// iOS only switches apps while the phone is unlocked.
     func openApp(_ who: Assistant) {
-        let link = who == .claude ? "https://claude.ai/new" : who == .llama ? "https://www.meta.ai/" : "https://chatgpt.com/"
-        guard let url = URL(string: link) else { return }
+        let app = who == .claude ? "claude://" : who == .llama ? "" : "chatgpt://"
+        let web = who == .claude ? "https://claude.ai/new" : who == .llama ? "https://www.meta.ai/" : "https://chatgpt.com/"
         say("Opening \(who.label). Unlock your phone if it's locked, then tap the voice button.")
-        UIApplication.shared.open(url) { [weak self] ok in
-            if !ok { self?.note("Could not open \(who.label): unlock the phone and try again.") }
+        let openWeb = { [weak self] in
+            guard let url = URL(string: web) else { return }
+            UIApplication.shared.open(url) { ok in
+                if !ok { self?.note("Could not open \(who.label): unlock the phone and try again.") }
+            }
+        }
+        if let url = URL(string: app), !app.isEmpty {
+            UIApplication.shared.open(url) { ok in if !ok { openWeb() } }
+        } else {
+            openWeb()
         }
         note("Opening the \(who.label) app")
     }

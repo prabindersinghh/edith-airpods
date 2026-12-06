@@ -22,6 +22,10 @@ public enum Feature: Equatable {
     case laptop(String)
     /// "Tell Claude Code to add a login page": typed into the laptop's terminal, run after a nod.
     case code(agent: String, task: String)
+    /// "Open YouTube": opens that app on the iPhone.
+    case openApp(AppLinks.Target)
+    /// "Open <something EDITH has no link for>": said so, instead of guessing another action.
+    case openUnknown(String)
 }
 
 public enum FeatureCommands {
@@ -171,6 +175,14 @@ public enum FeatureCommands {
         if let cmd = after(s, ["on my laptop ", "on the laptop ", "on laptop ", "on my computer ",
                                "on the computer "]), !cmd.isEmpty {
             return .laptop(cmd)
+        }
+
+        // "Open YouTube", "launch WhatsApp": an app on this iPhone.
+        if let name = after(s, ["open up ", "open ", "launch ", "go to "]), !name.isEmpty {
+            if let app = AppLinks.find(name) { return .openApp(app) }
+            if (s.hasPrefix("open ") || s.hasPrefix("launch ")) && name.split(separator: " ").count <= 3 {
+                return .openUnknown(name)
+            }
         }
         return nil
     }

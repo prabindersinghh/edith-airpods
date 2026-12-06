@@ -1,5 +1,6 @@
 import EdithCore
 import Foundation
+import UIKit
 
 /// The companion features: posture coach, sound alerts, translator, heart rate, place notes,
 /// Learn While Walking, walking directions, Look, and laptop control.
@@ -102,6 +103,28 @@ extension Suit {
             work { await self.laptop.command(command) }
         case .code(let agent, let task):
             codeByVoice(agent: agent, task: task)
+        case .openApp(let app):
+            open(app)
+        case .openUnknown(let name):
+            reply("I don't have a link for \(name) yet. I can open apps like YouTube, WhatsApp, Instagram, Spotify, ChatGPT and Claude.")
+        }
+    }
+
+    /// Opens an app on the iPhone through its own link, so ChatGPT opens the ChatGPT app and not
+    /// a browser. Falls back to the website only when the app is not installed.
+    private func open(_ app: AppLinks.Target) {
+        guard let url = URL(string: app.app) else { return }
+        audio.tone(.ack)
+        UIApplication.shared.open(url, options: [:]) { [weak self] ok in
+            guard let self = self else { return }
+            if ok { self.note("Opened \(app.name)"); return }
+            if let web = app.web, let site = URL(string: web) {
+                UIApplication.shared.open(site, options: [:]) { okWeb in
+                    if !okWeb { self.reply("I couldn't open \(app.name). Unlock your phone and try again.") }
+                }
+            } else {
+                self.reply("\(app.name) isn't installed, or your phone is locked. Unlock it and try again.")
+            }
         }
     }
 

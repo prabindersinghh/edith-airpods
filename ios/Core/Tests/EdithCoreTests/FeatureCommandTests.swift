@@ -43,4 +43,18 @@ final class FeatureCommandTests: XCTestCase {
         XCTAssertNil(p("set a reminder to call mom at 5"))
         XCTAssertNil(p("what's the weather in Delhi"))
     }
+
+    func testOpenApps() {
+        func app(_ text: String) -> String? {
+            if case .openApp(let t)? = p(text) { return t.name }
+            return nil
+        }
+        XCTAssertEqual(app("open youtube"), "YouTube")
+        XCTAssertEqual(app("EDITH, open ChatGPT"), "ChatGPT")
+        XCTAssertEqual(app("hey edith open the whatsapp app"), "WhatsApp")
+        XCTAssertEqual(app("launch spotify please"), "Spotify")
+        XCTAssertEqual(app("open claude"), "Claude")
+        XCTAssertEqual(p("open the garage door"), .openUnknown("the garage door"))
+        XCTAssertEqual(p("on my laptop open chrome"), .laptop("open chrome"))
+    }
 }
